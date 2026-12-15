@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест по работе с Битрикс24 — Проверка знаний менеджеров</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface-canvas: #F3F5F8;
+      --surface-paper: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --surface-selected: #EDF5FF;
+      --ink-primary: #141B24;
+      --ink-secondary: #3A4758;
+      --ink-muted: #5C6B7E;
+      --border-default: #DCE2EA;
+      --border-strong: #B8C4D4;
+      --accent-primary: #0066CC;
+      --accent-hover: #0052A3;
+      --accent-ring: rgba(0, 102, 204, 0.22);
+      --signal-pass: #0F7B4B;
+      --signal-pass-bg: #ECF8F2;
+      --signal-pass-border: #A7DEC2;
+      --signal-fail: #C9352B;
+      --signal-fail-bg: #FDF1F0;
+      --signal-fail-border: #F2B8B5;
+      --signal-warn: #A86400;
+      --signal-warn-bg: #FFF8EB;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--surface-canvas);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface-paper);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .status-counter {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .status-timer {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+      transition: width 220ms ease;
+    }
+
+    /* Main container */
+    .shell {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .sheet {
+      background: var(--surface-paper);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Typography */
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3.2vw, 30px);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      max-width: 64ch;
+      font-size: 16px;
+      color: var(--ink-secondary);
+    }
+
+    /* Intro layout */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 32px;
+      align-items: start;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-default);
+    }
+
+    .spec-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .spec-item {
+      display: grid;
+      grid-template-columns: 136px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-default);
+      font-size: 14px;
+    }
+
+    .spec-item:first-child {
+      padding-top: 0;
+    }
+
+    .spec-item:last-child {
+      border-bottom: none;
+    }
+
+    .spec-label {
+      color: var(--ink-muted);
+    }
+
+    .spec-value {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Form controls */
+    .form-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-of-type {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .field-hint {
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .input-text {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink-primary);
+      background: var(--surface-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .input-text:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .input-error {
+      border-color: var(--signal-fail);
+    }
+
+    .error-msg {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--signal-fail);
+    }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-option {
+      position: relative;
+    }
+
+    .mode-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mode-option label {
+      display: block;
+      height: 100%;
+      margin: 0;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--surface-paper);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .mode-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .mode-desc {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+    }
+
+    .mode-option input:checked + label {
+      border-color: var(--accent-primary);
+      background: var(--surface-selected);
+    }
+
+    .mode-option input:focus-visible + label {
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-paper);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Question screen */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-primary);
+      background: var(--surface-selected);
+      border-radius: var(--radius-sm);
+    }
+
+    .case-tag {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .question-text {
+      margin: 0 0 24px;
+      font-size: clamp(18px, 2.3vw, 21px);
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--ink-primary);
+      max-width: 66ch;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      align-items: start;
+      gap: 14px;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      background: var(--surface-paper);
+      border: 1px solid var(--border-default);
+      border-left: 3px solid transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color 130ms ease, background-color 130ms ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .option-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      margin-top: -1px;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-selected {
+      background: var(--surface-selected);
+      border-color: var(--accent-primary);
+      border-left-color: var(--accent-primary);
+    }
+
+    .option-btn.is-selected .option-key {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    /* Practice immediate feedback states */
+    .option-btn.is-correct {
+      background: var(--signal-pass-bg);
+      border-color: var(--signal-pass-border);
+      border-left-color: var(--signal-pass);
+    }
+
+    .option-btn.is-correct .option-key {
+      background: var(--signal-pass);
+      border-color: var(--signal-pass);
+      color: #FFFFFF;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--signal-fail-bg);
+      border-color: var(--signal-fail-border);
+      border-left-color: var(--signal-fail);
+    }
+
+    .option-btn.is-wrong .option-key {
+      background: var(--signal-fail);
+      border-color: var(--signal-fail);
+      color: #FFFFFF;
+    }
+
+    .practice-feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid var(--border-default);
+    }
+
+    .practice-feedback.pass {
+      background: var(--signal-pass-bg);
+      border-color: var(--signal-pass-border);
+      color: #0B5635;
+    }
+
+    .practice-feedback.fail {
+      background: var(--signal-fail-bg);
+      border-color: var(--signal-fail-border);
+      color: #8F2018;
+    }
+
+    .practice-feedback strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .question-actions {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .actions-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hotkey-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Question map */
+    .nav-map-wrap {
+      margin-top: 18px;
+      background: var(--surface-paper);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .nav-map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .nav-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+    }
+
+    .map-dot {
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--surface-paper);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .map-dot:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .map-dot.is-answered {
+      background: var(--surface-selected);
+      border-color: #9AC2F0;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .map-dot.is-current {
+      border-color: var(--ink-primary);
+      box-shadow: inset 0 0 0 1px var(--ink-primary);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .map-dot.is-correct {
+      background: var(--signal-pass-bg);
+      border-color: var(--signal-pass-border);
+      color: var(--signal-pass);
+    }
+
+    .map-dot.is-wrong {
+      background: var(--signal-fail-bg);
+      border-color: var(--signal-fail-border);
+      color: var(--signal-fail);
+    }
+
+    /* Unanswered prompt */
+    .inline-notice {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--signal-warn-bg);
+      border: 1px solid #F0D290;
+      color: #6E4200;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Results screen */
+    .result-banner {
+      padding: 24px 26px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .result-banner.passed {
+      background: var(--signal-pass-bg);
+      border-color: var(--signal-pass-border);
+    }
+
+    .result-banner.failed {
+      background: var(--signal-fail-bg);
+      border-color: var(--signal-fail-border);
+    }
+
+    .verdict-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .result-banner.passed .verdict-title {
+      color: #0B5635;
+    }
+
+    .result-banner.failed .verdict-title {
+      color: #8F2018;
+    }
+
+    .verdict-sub {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-secondary);
+    }
+
+    .score-figure {
+      text-align: right;
+    }
+
+    .score-big {
+      font-size: 40px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    .score-detail {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .meta-table {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px 24px;
+      padding: 18px 0;
+      margin-bottom: 28px;
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .meta-cell-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-cell-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Section breakdown */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 16px;
+      align-items: center;
+    }
+
+    .breakdown-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .breakdown-score {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .breakdown-bar {
+      grid-column: 1 / -1;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-canvas);
+      overflow: hidden;
+    }
+
+    .breakdown-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent-primary);
+    }
+
+    .breakdown-bar-fill.strong {
+      background: var(--signal-pass);
+    }
+
+    .breakdown-bar-fill.weak {
+      background: var(--signal-fail);
+    }
+
+    .result-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .copy-feedback {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--signal-pass);
+    }
+
+    /* Review section */
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-default);
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .filter-tab {
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface-paper);
+      color: var(--ink-secondary);
+      border: none;
+      border-right: 1px solid var(--border-default);
+      cursor: pointer;
+    }
+
+    .filter-tab:last-child {
+      border-right: none;
+    }
+
+    .filter-tab.is-active {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border-default);
+      border-left: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      background: var(--surface-paper);
+    }
+
+    .review-item.is-correct {
+      border-left-color: var(--signal-pass);
+    }
+
+    .review-item.is-wrong {
+      border-left-color: var(--signal-fail);
+    }
+
+    .review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .review-section {
+      color: var(--ink-muted);
+    }
+
+    .review-badge {
+      font-weight: 600;
+    }
+
+    .review-badge.pass {
+      color: var(--signal-pass);
+    }
+
+    .review-badge.fail {
+      color: var(--signal-fail);
+    }
+
+    .review-q {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .review-answer-line {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .review-answer-line strong {
+      color: var(--ink-primary);
+    }
+
+    .review-explanation {
+      margin: 10px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-default);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .empty-review {
+      padding: 20px;
+      text-align: center;
+      color: var(--signal-pass);
+      background: var(--signal-pass-bg);
+      border: 1px solid var(--signal-pass-border);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .sheet {
+        padding: 24px 20px;
+      }
+
+      .intro-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .spec-item {
+        grid-template-columns: 118px 1fr;
+      }
+
+      .mode-group {
+        grid-template-columns: 1fr;
+      }
+
+      .score-figure {
+        text-align: left;
+      }
+
+      .hotkey-hint {
+        display: none;
+      }
+    }
+
+    /* Print protocol styles */
+    @media print {
+      body {
+        background: #FFFFFF;
+      }
+
+      .topbar,
+      .result-actions,
+      .filter-tabs,
+      .no-print {
+        display: none !important;
+      }
+
+      .shell {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .sheet {
+        border: none;
+        padding: 0;
+      }
+
+      .review-item {
+        break-inside: avoid;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Б24</div>
+        <div class="brand-title">Проверка знаний по работе с Битрикс24</div>
+      </div>
+      <div class="topbar-status hidden" id="topbarStatus">
+        <span class="status-counter" id="headerProgress">Вопрос 1 из 25</span>
+        <span class="status-timer" id="headerTimer" aria-label="Затраченное время">00:00</span>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- START SCREEN -->
+    <section class="sheet" id="screenIntro" aria-labelledby="introHeading">
+      <h1 id="introHeading">Тест для менеджеров по работе с Битрикс24</h1>
+      <p class="lead">
+        Итоговая проверка по внутреннему обучению: Мессенджер, Задачи, обработка лидов, ведение сделок по статусам и общение с клиентами через Wazzup.
+      </p>
+
+      <div class="intro-grid">
+        <div>
+          <ul class="spec-list">
+            <li class="spec-item">
+              <span class="spec-label">Объём теста</span>
+              <span class="spec-value">25 вопросов (правила и рабочие ситуации)</span>
+            </li>
+            <li class="spec-item">
+              <span class="spec-label">Проходной балл</span>
+              <span class="spec-value">От 20 верных ответов (80%)</span>
+            </li>
+            <li class="spec-item">
+              <span class="spec-label">Шкала оценки</span>
+              <span class="spec-value">23–25 — отлично, 20–22 — зачёт, ниже 20 — пересдача</span>
+            </li>
+            <li class="spec-item">
+              <span class="spec-label">Темы проверки</span>
+              <span class="spec-value">Основы, Мессенджер и Задачи, CRM: Лиды, CRM: Сделки, Wazzup</span>
+            </li>
+            <li class="spec-item">
+              <span class="spec-label">Время</span>
+              <span class="spec-value">Обычно занимает 10–15 минут (таймер без принудительного закрытия)</span>
+            </li>
+          </ul>
+        </div>
+
+        <form class="form-box" id="startForm" novalidate>
+          <div class="field">
+            <label for="employeeName">Имя и фамилия сотрудника</label>
+            <input
+              type="text"
+              id="employeeName"
+              class="input-text"
+              placeholder="Например, Иван Петров"
+              autocomplete="name"
+              required
+            />
+            <div class="error-msg hidden" id="nameError">Укажите имя и фамилию перед началом теста.</div>
+          </div>
+
+          <div class="field">
+            <label for="employeeBranch">Филиал или отдел <span class="field-hint">(необязательно)</span></label>
+            <input
+              type="text"
+              id="employeeBranch"
+              class="input-text"
+              placeholder="Например, Барнаул"
+            />
+          </div>
+
+          <div class="field">
+            <label>Режим прохождения</label>
+            <div class="mode-group">
+              <div class="mode-option">
+                <input type="radio" name="testMode" id="modeExam" value="exam" checked />
+                <label for="modeExam">
+                  <span class="mode-title">Аттестация</span>
+                  <span class="mode-desc">Итог и разбор ошибок в конце теста</span>
+                </label>
+              </div>
+              <div class="mode-option">
+                <input type="radio" name="testMode" id="modePractice" value="practice" />
+                <label for="modePractice">
+                  <span class="mode-title">Тренировка</span>
+                  <span class="mode-desc">Подсказка сразу после каждого ответа</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Начать тест</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="screenQuiz" class="hidden" aria-live="polite">
+      <div class="sheet">
+        <div class="question-meta">
+          <span class="section-tag" id="qSection">Раздел</span>
+          <span class="case-tag" id="qKind"></span>
+        </div>
+
+        <h2 class="question-text" id="qText"></h2>
+
+        <ul class="options-list" id="optionsList" role="radiogroup" aria-labelledby="qText"></ul>
+
+        <div class="practice-feedback hidden" id="practiceFeedback"></div>
+
+        <div class="inline-notice hidden" id="unansweredNotice">
+          <span id="unansweredText"></span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btnJumpMissing" style="padding:7px 12px; font-size:13px;">Перейти к пропущенному</button>
+            <button type="button" class="btn btn-primary" id="btnForceFinish" style="padding:7px 12px; font-size:13px;">Завершить всё равно</button>
+          </div>
+        </div>
+
+        <div class="question-actions">
+          <button type="button" class="btn btn-secondary" id="btnPrev">Назад</button>
+          <div class="actions-right">
+            <button type="button" class="btn btn-ghost hidden" id="btnFinishEarly">Завершить тест</button>
+            <button type="button" class="btn btn-primary" id="btnNext">Следующий вопрос</button>
+          </div>
+        </div>
+
+        <div class="hotkey-hint">Быстрый выбор с клавиатуры: клавиши 1–4 для ответа, Enter — далее.</div>
+      </div>
+
+      <div class="nav-map-wrap">
+        <div class="nav-map-header">
+          <span>Навигация по вопросам</span>
+          <span id="answeredSummary">Отвечено: 0 из 25</span>
+        </div>
+        <div class="nav-map" id="questionMap"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section class="sheet hidden" id="screenResult" aria-labelledby="resultHeading">
+      <div class="result-banner" id="resultBanner">
+        <div>
+          <h1 class="verdict-title" id="resultHeading">Результат теста</h1>
+          <p class="verdict-sub" id="resultSubtitle"></p>
+        </div>
+        <div class="score-figure">
+          <div class="score-big" id="scorePercent">0%</div>
+          <div class="score-detail" id="scoreRaw">0 из 25 верных</div>
+        </div>
+      </div>
+
+      <div class="meta-table">
+        <div>
+          <div class="meta-cell-label">Сотрудник</div>
+          <div class="meta-cell-value" id="metaName">—</div>
+        </div>
+        <div>
+          <div class="meta-cell-label">Филиал / отдел</div>
+          <div class="meta-cell-value" id="metaBranch">—</div>
+        </div>
+        <div>
+          <div class="meta-cell-label">Оценка</div>
+          <div class="meta-cell-value" id="metaGrade">—</div>
+        </div>
+        <div>
+          <div class="meta-cell-label">Время и дата</div>
+          <div class="meta-cell-value" id="metaTime">—</div>
+        </div>
+      </div>
+
+      <h2>Результаты по разделам обучения</h2>
+      <div class="breakdown-list" id="breakdownList"></div>
+
+      <div class="result-actions no-print">
+        <button type="button" class="btn btn-primary" id="btnCopyReport">Скопировать отчёт для руководителя</button>
+        <button type="button" class="btn btn-secondary" id="btnPrint">Сохранить в PDF / Печать</button>
+        <button type="button" class="btn btn-ghost" id="btnRestart">Пройти тест заново</button>
+        <span class="copy-feedback hidden" id="copyFeedback">Отчёт скопирован в буфер обмена</span>
+      </div>
+
+      <div class="review-header">
+        <h2 style="margin:0;">Разбор вопросов</h2>
+        <div class="filter-tabs no-print" role="tablist" aria-label="Фильтр разбора">
+          <button type="button" class="filter-tab is-active" data-filter="wrong" id="tabWrong">Только ошибки</button>
+          <button type="button" class="filter-tab" data-filter="all" id="tabAll">Все вопросы (25)</button>
+        </div>
+      </div>
+
+      <div class="review-list" id="reviewList"></div>
+    </section>
+  </main>
+
+  <script>
+    const PASS_THRESHOLD = 20; // 20 из 25 (80%)
+    const OPTION_LETTERS = ['А', 'Б', 'В', 'Г'];
+
+    const SECTIONS = [
+      { id: 'basics', name: 'Основы, Мессенджер и Задачи' },
+      { id: 'leads', name: 'CRM: Лиды' },
+      { id: 'deals', name: 'CRM: Сделки' },
+      { id: 'wazzup', name: 'Работа с Wazzup' }
+    ];
+
+    const QUESTIONS = [
+      // Блок 1: Основы, Мессенджер и Задачи (6 вопросов)
+      {
+        id: 1,
+        section: 'basics',
+        kind: 'Базовые знания',
+        question: 'Какие задачи помогает решать встроенный модуль искусственного интеллекта (CoPilot / BitrixGPT) в Битрикс24?',
+        options: [
+          'Расшифровывать звонки, писать тексты, составлять письма и генерировать идеи',
+          'Автоматически проводить оплату клиентов и формировать номера заказов в 1С',
+          'Вести кадровый электронный документооборот и графики отсутствий сотрудников',
+          'Создавать одностраничные сайты и интернет-магазины без участия конструктора'
+        ],
+        correct: 0,
+        explanation: 'Согласно обучению, CoPilot / BitrixGPT — это встроенный ИИ-ассистент, который помогает расшифровывать звонки, писать тексты, составлять письма и генерировать идеи.'
+      },
+      {
+        id: 2,
+        section: 'basics',
+        kind: 'Правило работы',
+        question: 'Для чего в нашей компании предназначена вкладка «Мессенджер» в Битрикс24?',
+        options: [
+          'Исключительно для общения внутри команды — чтобы заменить рабочие чаты в личных телефонах и ускорить решение вопросов между отделами',
+          'Для переписки с клиентами из Avito, Telegram и MAX вместо вкладки Wazzup',
+          'Для фиксации дедлайнов и контроля выполнения поручений руководителем',
+          'Для ведения базы клиентов и отслеживания статусов оплаты по сделкам'
+        ],
+        correct: 0,
+        explanation: 'Вкладка «Мессенджер» служит исключительно для внутреннего общения команды: отделяет рабочую переписку от личных мессенджеров и даёт быструю связь со смежными отделами.'
+      },
+      {
+        id: 3,
+        section: 'basics',
+        kind: 'Рабочая ситуация',
+        question: 'Руководитель написал в чат: «Закажи пластик на эндуро для клиента Иванова». Как действовать, чтобы просьба не потерялась в переписке и получила крайний срок?',
+        options: [
+          'Перевести сообщение в задачу в один клик прямо из чата',
+          'Закрепить сообщение в общем чате отдела продаж',
+          'Переслать текст в личный Telegram, чтобы поставить себе напоминание',
+          'Создать новую сделку на запчасти в столбце «Новая заявка»'
+        ],
+        correct: 0,
+        explanation: 'В Мессенджере любое сообщение можно перевести в задачу в один клик — тогда просьба не потеряется в истории чата и получит ответственного и крайний срок.'
+      },
+      {
+        id: 4,
+        section: 'basics',
+        kind: 'Рабочая ситуация',
+        question: 'Нужно срочно согласовать с коллегами скидку на мотоцикл, рассчитать доставку в другой город или оценить технику по Trade-in, не пересказывая детали заказа вручную. Как это сделать удобнее всего?',
+        options: [
+          'Запустить внутренний чат прямо из карточки сделки с помощью кнопки «Обсудить в чате»',
+          'Написать во вкладку «Wazzup» внутри сделки и добавить туда логиста',
+          'Создать отдельный лид на имя коллеги в разделе «Канбан»',
+          'Отправить скриншот карточки в канал «z-отчёт»'
+        ],
+        correct: 0,
+        explanation: 'Прямо из карточки сделки можно нажать кнопку «Обсудить в чате» и обсудить условия с коллегами в привязке к конкретной сделке.'
+      },
+      {
+        id: 5,
+        section: 'basics',
+        kind: 'Роли в задачах',
+        question: 'Руководитель отдела продаж не выполняет задачу руками, но следит за процессом и должен получать уведомления об изменениях. Какую роль нужно указать ему в задаче?',
+        options: [
+          'Наблюдатель',
+          'Соисполнитель',
+          'Постановщик',
+          'Исполнитель'
+        ],
+        correct: 0,
+        explanation: 'Наблюдатели — это сотрудники, которые не делают работу руками, но следят за ходом задачи и получают уведомления (например, руководитель отдела продаж).'
+      },
+      {
+        id: 6,
+        section: 'basics',
+        kind: 'Рабочая ситуация',
+        question: 'Менеджер ставит поручение мастеру сервиса подготовить мотоцикл к выдаче и затем принимает итоговый результат. Какие роли в этой задаче у менеджера и мастера?',
+        options: [
+          'Менеджер — Постановщик, мастер сервиса — Исполнитель',
+          'Менеджер — Наблюдатель, мастер сервиса — Соисполнитель',
+          'Менеджер — Исполнитель, мастер сервиса — Постановщик',
+          'Оба указываются как Соисполнители'
+        ],
+        correct: 0,
+        explanation: 'Постановщик — тот, кто ставит задачу и принимает результат; Исполнитель — тот, кто непосредственно выполняет работу и отвечает за соблюдение срока.'
+      },
+
+      // Блок 2: CRM — Лиды (9 вопросов)
+      {
+        id: 7,
+        section: 'leads',
+        kind: 'Базовые знания',
+        question: 'Что считается «лидом» в нашей CRM-системе?',
+        options: [
+          'Любое первичное входящее обращение потенциального клиента (звонок, заявка с сайта, сообщение или визит в салон) до реальной продажи или оформления заказа',
+          'Только покупатель, который уже внёс предоплату за технику',
+          'Оформленная карточка с номером заказа из 1С',
+          'Повторный звонок клиента, у которого уже есть активная сделка в работе'
+        ],
+        correct: 0,
+        explanation: 'Лид — это первичный «сырой» интерес к товару или услуге: входящий звонок, заявка с сайта, сообщение в мессенджере/соцсетях или визит в салон до оформления продажи.'
+      },
+      {
+        id: 8,
+        section: 'leads',
+        kind: 'Правило работы',
+        question: 'Раздел «Лиды» делится на отображения «Канбан» и «Дела». Каким из них пользуются менеджеры при работе с лидами?',
+        options: [
+          'Только разделом «Канбан»',
+          'Только разделом «Дела»',
+          'Обоими разделами в равной степени',
+          'Ни одним из них — лиды обрабатываются только через «Мессенджер»'
+        ],
+        correct: 0,
+        explanation: 'В обучении прямо указано: раздел «Лиды» делится на «Канбан» и «Дела», но менеджеры пользуются только разделом «Канбан».'
+      },
+      {
+        id: 9,
+        section: 'leads',
+        kind: 'Статусы лидов',
+        question: 'Какие обращения интегрированы и попадают в столбец лидов «Новый клиент сообщение»?',
+        options: [
+          'Сообщения, которые приходят от клиентов с Avito',
+          'Внутренние сообщения от коллег из Мессенджера Битрикс24',
+          'Пропущенные входящие звонки от новых клиентов',
+          'Заявки от действующих клиентов с закрытыми ранее сделками'
+        ],
+        correct: 0,
+        explanation: 'В раздел «Новый клиент сообщение» интегрированы сообщения, которые приходят от клиентов с Avito.'
+      },
+      {
+        id: 10,
+        section: 'leads',
+        kind: 'Статусы лидов',
+        question: 'Входящий звонок потенциального клиента упал в пропущенные, и с ним нужно провести работу в этот же день. Какой это столбец в «Лидах»?',
+        options: [
+          '«Отработать сегодня»',
+          '«Перезвонить завтра»',
+          '«Нет связи/не берут трубку»',
+          '«Новый клиент сообщение»'
+        ],
+        correct: 0,
+        explanation: 'В столбец «Отработать сегодня» попадает лид, который упал в пропущенные и с которым нужно провести работу сегодня.'
+      },
+      {
+        id: 11,
+        section: 'leads',
+        kind: 'Правило работы',
+        question: 'До клиента из столбца «Нет связи/не берут трубку» не удаётся дозвониться. По какому правилу такой лид бракуется?',
+        options: [
+          'По правилу «3 дня / 3 звонка»',
+          'Сразу после первого неотвеченного звонка',
+          'По правилу «5 дней / 5 звонков»',
+          'Лид не бракуется — его переносят в «Отложенную покупку»'
+        ],
+        correct: 0,
+        explanation: 'Если дозвониться не удалось, лид в столбце «Нет связи/не берут трубку» бракуется по правилу «3 дня / 3 звонка».'
+      },
+      {
+        id: 12,
+        section: 'leads',
+        kind: 'Критическое правило',
+        question: 'В каком столбце Канбана раздела «Лиды» лидов быть НЕ ДОЛЖНО?',
+        options: [
+          '«Отложенная покупка»',
+          '«Действующий клиент»',
+          '«Перезвонить завтра»',
+          '«Отработать сегодня»'
+        ],
+        correct: 0,
+        explanation: 'В разделе «Лиды» столбец «Отложенная покупка» должен быть пустым — лида в этом столбце быть не должно (отложенная покупка ведётся уже как статус сделки).'
+      },
+      {
+        id: 13,
+        section: 'leads',
+        kind: 'Рабочая ситуация',
+        question: 'Клиент позвонил уточнить наличие моторного масла, цепи, экипировки и стоимость прохождения ТО. Как правильно завершить обработку этого лида?',
+        options: [
+          'Нажать «Завершить обработку лида» и создать на основании только «Контакт» (сделка не создаётся)',
+          'Создать «Сделка+контакт» и перевести сделку в статус «Работа с клиентом»',
+          'Забраковать лид как «Неуспешно», потому что клиент не интересуется техникой',
+          'Оставить лид в столбце «Новый клиент звонок» до визита клиента в салон'
+        ],
+        correct: 0,
+        explanation: 'Если клиента интересуют товары, запчасти, экипировка, ГСМ или ТО, сделка НЕ создаётся — создаётся только «Контакт» с именем и номером телефона.'
+      },
+      {
+        id: 14,
+        section: 'leads',
+        kind: 'Статусы лидов',
+        question: 'Клиент А ранее обращался за запчастями (был создан только «Контакт»), а клиент Б ранее покупал технику (была «Сделка+контакт», затем закрыта). Какие статусы они получат при повторном обращении?',
+        options: [
+          'Клиент А — «Повторный лид», клиент Б — «Действующий клиент»',
+          'Клиент А — «Действующий клиент», клиент Б — «Повторный лид»',
+          'Оба получат статус «Новый клиент звонок»',
+          'Оба получат статус «Действующий клиент»'
+        ],
+        correct: 0,
+        explanation: 'Если ранее был создан только «Контакт» (товары/запчасти/ТО), при повторном обращении присваивается «Повторный лид». Если ранее была закрытая «Сделка+контакт» (техника) — «Действующий клиент».'
+      },
+      {
+        id: 15,
+        section: 'leads',
+        kind: 'Рабочая ситуация',
+        question: 'Поступил звонок: спам от банка, ошибся номером или позвонил ребёнок. Как оформить такой нецелевой лид?',
+        options: [
+          'Перейти в «Завершить обработку лида», выбрать «Неуспешно» и присвоить подходящую причину из списка',
+          'Создать только «Контакт» без указания имени клиента',
+          'Переместить лид в «Нет связи/не берут трубку» на 3 дня',
+          'Ничего не нажимать, чтобы лид остался в «Новый клиент звонок» для статистики'
+        ],
+        correct: 0,
+        explanation: 'Нецелевые лиды (спам, ошиблись номером, уже не актуально и т.д.) бракуются через «Завершить обработку лида» → «Неуспешно» с выбором соответствующего статуса.'
+      },
+
+      // Блок 3: CRM — Сделки (9 вопросов)
+      {
+        id: 16,
+        section: 'deals',
+        kind: 'Базовые знания',
+        question: 'Чем отличаются два способа фильтрации в разделе «Сделки» — «Канбан» и «Дела»?',
+        options: [
+          '«Канбан» позволяет отследить текущий статус (этап работы со сделкой), а «Дела» сортирует сделки по сроку связи с клиентом',
+          '«Канбан» показывает только новые сделки, а «Дела» — только успешно закрытые',
+          '«Канбан» сортирует сделки по сумме заказа, а «Дела» — по номеру заказа в 1С',
+          '«Дела» нужны для переписки с коллегами, а «Канбан» — для переписки с клиентами'
+        ],
+        correct: 0,
+        explanation: 'В разделе «Сделки» работают оба фильтра: «Канбан» показывает этап сделки по статусам, а «Дела» сортирует сделки по запланированному сроку связи с клиентом.'
+      },
+      {
+        id: 17,
+        section: 'deals',
+        kind: 'Порядок заполнения',
+        question: 'Клиент интересуется покупкой мотоцикла. Вы закрыли лид как «Сделка+контакт», сохранили Имя и Номер телефона контакта и перешли в карточку сделки. С чего начинается её заполнение и что обязательно проверить?',
+        options: [
+          'Указать интересующую технику в графе «Название», затем сумму техники и обязательно проверить, что в поле «Ответственный» указаны вы',
+          'Ввести имя клиента в графу «Название», вручную повторно вписать телефон контакта и оставить статус «Новая заявка»',
+          'Сначала написать клиенту в Wazzup, а название техники и сумму заполнить после оплаты',
+          'Указать номер заказа 1С в графе «Название» и назначить ответственным руководителя'
+        ],
+        correct: 0,
+        explanation: 'Контакт подгружается автоматически. Заполнение сделки всегда начинается с названия техники в графе «Название» и суммы, а перед сохранением нужно обязательно проверить «Ответственного».'
+      },
+      {
+        id: 18,
+        section: 'deals',
+        kind: 'Критическое правило',
+        question: 'Только что созданная сделка автоматически попадает в столбец «Новая заявка». Что менеджер обязан сделать сразу после её сохранения?',
+        options: [
+          'Вручную перевести сделку в статус «Работа с клиентом» — столбец «Новая заявка» всегда должен быть пустым',
+          'Оставить сделку в «Новой заявке» до следующего звонка клиента',
+          'Перевести её в «Заказ оформлен/ждём оплату», даже если заказ ещё не создан',
+          'Подождать, пока система автоматически сменит статус через сутки'
+        ],
+        correct: 0,
+        explanation: 'Сделка не может находиться в статусе «Новая заявка» — этот столбец должен быть пустым. Сразу после оформления её вручную переводят в «Работа с клиентом».'
+      },
+      {
+        id: 19,
+        section: 'deals',
+        kind: 'Порядок заполнения',
+        question: 'Когда в карточке сделки указывается номер заказа из 1С?',
+        options: [
+          'Если заказ уже сформирован в 1С',
+          'При первичном звонке клиента до выяснения потребности',
+          'Только после перевода сделки в «Сделка успешна»',
+          'Номер заказа из 1С в Битрикс24 не указывается — его пишут только в рабочем чате'
+        ],
+        correct: 0,
+        explanation: 'Сделка объединяет информацию о контакте, технике, её стоимости и о наличии заказа — если заказ сформирован, указывается номер заказа из 1С.'
+      },
+      {
+        id: 20,
+        section: 'deals',
+        kind: 'Рабочая ситуация',
+        question: 'Клиент выбрал технику и решил покупать её в рассрочку — сейчас вы находитесь на этапе подачи заявки. Какой статус нужно выставить в сделке?',
+        options: [
+          '«Кредит/рассрочка»',
+          '«Заказ оформлен/ждём оплату»',
+          '«Ожидаем документы от клиента»',
+          '«Отложенная покупка»'
+        ],
+        correct: 0,
+        explanation: 'Статус «Кредит/рассрочка» присваивается сделкам, где способ оплаты — кредит или рассрочка, и менеджер находится на стадии подачи заявки.'
+      },
+      {
+        id: 21,
+        section: 'deals',
+        kind: 'Статусы сделок',
+        question: 'При каком условии сделка переводится в статус «Ожидается от поставщика»?',
+        options: [
+          'Когда на оформленный заказ уже есть оплата (при этом наличие даты поставки или невозможность поставки роли не играет)',
+          'Когда заказ оформлен в 1С, но оплата от клиента ещё не поступила',
+          'Когда клиент ещё не определился с моделью и ждёт нового завоза',
+          'Когда техника уже стоит в салоне и полностью оплачена клиентом'
+        ],
+        correct: 0,
+        explanation: 'В статусе «Ожидается от поставщика» находятся сделки, если на оформленный заказ есть оплата; наличие даты поставки или невозможность поставки при этом роли не играет.'
+      },
+      {
+        id: 22,
+        section: 'deals',
+        kind: 'Статусы сделок',
+        question: 'Какая рабочая ситуация соответствует статусу сделки «Готовится к отгрузке»?',
+        options: [
+          'Техника из наличия оплачена на 100% и её осталось передать клиенту, либо заказ из наличия оформлен для удалённого клиента (нужно взять доплату до 100% для отгрузки)',
+          'Техника уже отправлена транспортной компанией удалённому клиенту, ждём возврат подписанных документов',
+          'Заказ оформлен в 1С, но клиент ещё не внёс никакой оплаты',
+          'Клиент не отказывается от покупки, но просит вернуться к вопросу через месяц'
+        ],
+        correct: 0,
+        explanation: '«Готовится к отгрузке» используется, когда техника из наличия оплачена на 100% перед передачей клиенту, либо когда заказ из наличия оформлен для удалённого клиента и нужно добрать оплату до 100%.'
+      },
+      {
+        id: 23,
+        section: 'deals',
+        kind: 'Рабочая ситуация',
+        question: 'Технику отгрузили удалённому клиенту в другой регион. Можно ли сразу перевести сделку в «Сделка успешна»?',
+        options: [
+          'Нет: сделка переводится в «Ожидаем документы от клиента» и не закрывается, пока не поступит обратно подписанный пакет документов',
+          'Да: как только техника передана в доставку и оплачена на 100%, сделку сразу закрывают как успешную',
+          'Нет: сделку нужно вернуть в статус «Работа с клиентом» до звонка от клиента',
+          'Нет: сделку переносят в «Отложенная покупка» до момента получения груза'
+        ],
+        correct: 0,
+        explanation: 'Сделки с техникой, отгруженной удалённым клиентам, находятся в «Ожидаем документы от клиента» и переводятся в «Сделка успешна» только после получения подписанных документов.'
+      },
+      {
+        id: 24,
+        section: 'deals',
+        kind: 'Порядок ведения',
+        question: 'Зачем после перевода сделки в «Работа с клиентом» обязательно оставлять комментарий и ставить дело на телефонный звонок на согласованное время?',
+        options: [
+          'Комментарий фиксирует суть разговора и договорённости, а дело пришлёт оповещение в нужный момент и пометит сделку как просроченную, чтобы не забыть о клиенте',
+          'Без комментария Битрикс24 не позволит сохранить карточку сделки',
+          'Поставленное дело автоматически отправляет клиенту сообщение в Wazzup с напоминанием',
+          'Комментарий нужен только для бухгалтерии при расчёте вознаграждения'
+        ],
+        correct: 0,
+        explanation: 'В комментарии кратко фиксируют итоги разговора и дальнейший план («на что вести пересадку»), а дело на звонок гарантирует оповещение и контроль сроков связи.'
+      },
+
+      // Блок 4: Wazzup (1 вопрос)
+      {
+        id: 25,
+        section: 'wazzup',
+        kind: 'Рабочая ситуация',
+        question: 'Как менеджеру правильно начать переписку с клиентом в мессенджере, не «прыгая» между разными приложениями?',
+        options: [
+          'Открыть вкладку «Wazzup» прямо внутри своей сделки, выбрать нужный мессенджер, нажать «Создать» и вести общение',
+          'Создать групповой чат с клиентом во вкладке «Мессенджер» в левом меню Битрикс24',
+          'Написать клиенту с личного телефона и прикреплять скриншоты переписки в комментарии',
+          'Создать задачу в разделе «Задачи» и добавить номер клиента в «Наблюдатели»'
+        ],
+        correct: 0,
+        explanation: 'Все мессенджеры интегрированы в Битрикс24: общение с клиентом ведётся из одного места — из карточки сделки во вкладке «Wazzup» (выбрать мессенджер → «Создать»).'
+      }
+    ];
+
+    // State
+    let state = {
+      employeeName: '',
+      employeeBranch: '',
+      mode: 'exam', // 'exam' | 'practice'
+      currentIndex: 0,
+      preparedQuestions: [],
+      answers: {}, // questionId -> chosenOptionIndex (in prepared options)
+      startedAt: null,
+      finishedAt: null,
+      timerInterval: null,
+      reviewFilter: 'wrong'
+    };
+
+    // Elements
+    const el = {
+      topbarStatus: document.getElementById('topbarStatus'),
+      headerProgress: document.getElementById('headerProgress'),
+      headerTimer: document.getElementById('headerTimer'),
+      progressFill: document.getElementById('progressFill'),
+
+      screenIntro: document.getElementById('screenIntro'),
+      screenQuiz: document.getElementById('screenQuiz'),
+      screenResult: document.getElementById('screenResult'),
+
+      startForm: document.getElementById('startForm'),
+      employeeName: document.getElementById('employeeName'),
+      employeeBranch: document.getElementById('employeeBranch'),
+      nameError: document.getElementById('nameError'),
+
+      qSection: document.getElementById('qSection'),
+      qKind: document.getElementById('qKind'),
+      qText: document.getElementById('qText'),
+      optionsList: document.getElementById('optionsList'),
+      practiceFeedback: document.getElementById('practiceFeedback'),
+      unansweredNotice: document.getElementById('unansweredNotice'),
+      unansweredText: document.getElementById('unansweredText'),
+      btnJumpMissing: document.getElementById('btnJumpMissing'),
+      btnForceFinish: document.getElementById('btnForceFinish'),
+      btnPrev: document.getElementById('btnPrev'),
+      btnNext: document.getElementById('btnNext'),
+      btnFinishEarly: document.getElementById('btnFinishEarly'),
+      questionMap: document.getElementById('questionMap'),
+      answeredSummary: document.getElementById('answeredSummary'),
+
+      resultBanner: document.getElementById('resultBanner'),
+      resultHeading: document.getElementById('resultHeading'),
+      resultSubtitle: document.getElementById('resultSubtitle'),
+      scorePercent: document.getElementById('scorePercent'),
+      scoreRaw: document.getElementById('scoreRaw'),
+      metaName: document.getElementById('metaName'),
+      metaBranch: document.getElementById('metaBranch'),
+      metaGrade: document.getElementById('metaGrade'),
+      metaTime: document.getElementById('metaTime'),
+      breakdownList: document.getElementById('breakdownList'),
+      btnCopyReport: document.getElementById('btnCopyReport'),
+      btnPrint: document.getElementById('btnPrint'),
+      btnRestart: document.getElementById('btnRestart'),
+      copyFeedback: document.getElementById('copyFeedback'),
+      tabWrong: document.getElementById('tabWrong'),
+      tabAll: document.getElementById('tabAll'),
+      reviewList: document.getElementById('reviewList')
+    };
+
+    function shuffleArray(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function prepareQuestions() {
+      return QUESTIONS.map((q) => {
+        const indexedOptions = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correct
+        }));
+        const shuffled = shuffleArray(indexedOptions);
+        const correctIdx = shuffled.findIndex((o) => o.isCorrect);
+        return {
+          ...q,
+          shuffledOptions: shuffled.map((o) => o.text),
+          shuffledCorrect: correctIdx
+        };
+      });
+    }
+
+    function getSectionName(sectionId) {
+      const found = SECTIONS.find((s) => s.id === sectionId);
+      return found ? found.name : sectionId;
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        if (!state.startedAt) return;
+        el.headerTimer.textContent = formatDuration(Date.now() - state.startedAt);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function startTest(e) {
+      e.preventDefault();
+      const name = el.employeeName.value.trim();
+      if (!name) {
+        el.employeeName.classList.add('input-error');
+        el.nameError.classList.remove('hidden');
+        el.employeeName.focus();
+        return;
+      }
+
+      el.employeeName.classList.remove('input-error');
+      el.nameError.classList.add('hidden');
+
+      const selectedMode = document.querySelector('input[name="testMode"]:checked')?.value || 'exam';
+
+      state.employeeName = name;
+      state.employeeBranch = el.employeeBranch.value.trim();
+      state.mode = selectedMode;
+      state.currentIndex = 0;
+      state.preparedQuestions = prepareQuestions();
+      state.answers = {};
+      state.startedAt = Date.now();
+      state.finishedAt = null;
+      state.reviewFilter = 'wrong';
+
+      el.screenIntro.classList.add('hidden');
+      el.screenResult.classList.add('hidden');
+      el.screenQuiz.classList.remove('hidden');
+      el.topbarStatus.classList.remove('hidden');
+      el.headerTimer.textContent = '00:00';
+
+      startTimer();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getAnsweredCount() {
+      return Object.keys(state.answers).length;
+    }
+
+    function renderQuestion() {
+      const total = state.preparedQuestions.length;
+      const q = state.preparedQuestions[state.currentIndex];
+      const chosen = state.answers[q.id];
+      const hasAnswered = chosen !== undefined;
+      const answeredCount = getAnsweredCount();
+
+      el.headerProgress.textContent = `Вопрос ${state.currentIndex + 1} из ${total}`;
+      el.progressFill.style.width = `${Math.round((answeredCount / total) * 100)}%`;
+      el.answeredSummary.textContent = `Отвечено: ${answeredCount} из ${total}`;
+
+      el.qSection.textContent = getSectionName(q.section);
+      el.qKind.textContent = q.kind;
+      el.qText.textContent = `${state.currentIndex + 1}. ${q.question}`;
+
+      el.unansweredNotice.classList.add('hidden');
+
+      // Render options
+      el.optionsList.innerHTML = '';
+      const lockOptions = state.mode === 'practice' && hasAnswered;
+
+      q.shuffledOptions.forEach((optText, idx) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', chosen === idx ? 'true' : 'false');
+        btn.disabled = lockOptions;
+
+        if (state.mode === 'practice' && hasAnswered) {
+          if (idx === q.shuffledCorrect) {
+            btn.classList.add('is-correct');
+          } else if (idx === chosen) {
+            btn.classList.add('is-wrong');
+          }
+        } else if (chosen === idx) {
+          btn.classList.add('is-selected');
+        }
+
+        const keySpan = document.createElement('span');
+        keySpan.className = 'option-key';
+        keySpan.textContent = OPTION_LETTERS[idx];
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = optText;
+
+        btn.appendChild(keySpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener('click', () => selectOption(idx));
+        li.appendChild(btn);
+        el.optionsList.appendChild(li);
+      });
+
+      // Practice feedback
+      if (state.mode === 'practice' && hasAnswered) {
+        const isCorrect = chosen === q.shuffledCorrect;
+        el.practiceFeedback.classList.remove('hidden', 'pass', 'fail');
+        el.practiceFeedback.classList.add(isCorrect ? 'pass' : 'fail');
+        el.practiceFeedback.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = isCorrect ? 'Верно' : 'Ошибка — обратите внимание на правило';
+        const p = document.createElement('span');
+        p.textContent = q.explanation;
+        el.practiceFeedback.appendChild(strong);
+        el.practiceFeedback.appendChild(p);
+      } else {
+        el.practiceFeedback.classList.add('hidden');
+      }
+
+      // Navigation buttons
+      el.btnPrev.disabled = state.currentIndex === 0;
+      const isLast = state.currentIndex === total - 1;
+      el.btnNext.textContent = isLast ? 'Завершить тест' : 'Следующий вопрос';
+
+      if (answeredCount === total && !isLast) {
+        el.btnFinishEarly.classList.remove('hidden');
+      } else {
+        el.btnFinishEarly.classList.add('hidden');
+      }
+
+      renderQuestionMap();
+    }
+
+    function renderQuestionMap() {
+      el.questionMap.innerHTML = '';
+      state.preparedQuestions.forEach((q, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'map-dot';
+        dot.textContent = String(idx + 1);
+        dot.setAttribute('aria-label', `Перейти к вопросу ${idx + 1}`);
+
+        const chosen = state.answers[q.id];
+        if (chosen !== undefined) {
+          if (state.mode === 'practice') {
+            dot.classList.add(chosen === q.shuffledCorrect ? 'is-correct' : 'is-wrong');
+          } else {
+            dot.classList.add('is-answered');
+          }
+        }
+        if (idx === state.currentIndex) {
+          dot.classList.add('is-current');
+        }
+
+        dot.addEventListener('click', () => {
+          state.currentIndex = idx;
+          renderQuestion();
+        });
+
+        el.questionMap.appendChild(dot);
+      });
+    }
+
+    function selectOption(optionIdx) {
+      const q = state.preparedQuestions[state.currentIndex];
+      if (state.mode === 'practice' && state.answers[q.id] !== undefined) {
+        return;
+      }
+      state.answers[q.id] = optionIdx;
+      renderQuestion();
+    }
+
+    function findFirstMissingIndex() {
+      return state.preparedQuestions.findIndex((q) => state.answers[q.id] === undefined);
+    }
+
+    function tryFinishTest(force = false) {
+      const total = state.preparedQuestions.length;
+      const answeredCount = getAnsweredCount();
+      const missingCount = total - answeredCount;
+
+      if (!force && missingCount > 0) {
+        el.unansweredText.textContent = `Осталось вопросов без ответа: ${missingCount}. Пропущенные вопросы засчитываются как ошибки.`;
+        el.unansweredNotice.classList.remove('hidden');
+        return;
+      }
+
+      finishTest();
+    }
+
+    function computeResults() {
+      const total = state.preparedQuestions.length;
+      let correctCount = 0;
+      const sectionStats = SECTIONS.map((s) => ({
+        id: s.id,
+        name: s.name,
+        total: 0,
+        correct: 0
+      }));
+
+      const details = state.preparedQuestions.map((q, idx) => {
+        const chosen = state.answers[q.id];
+        const isCorrect = chosen === q.shuffledCorrect;
+        if (isCorrect) correctCount++;
+
+        const sec = sectionStats.find((s) => s.id === q.section);
+        if (sec) {
+          sec.total++;
+          if (isCorrect) sec.correct++;
+        }
+
+        return {
+          number: idx + 1,
+          question: q.question,
+          sectionName: getSectionName(q.section),
+          chosenText: chosen !== undefined ? q.shuffledOptions[chosen] : 'Нет ответа',
+          correctText: q.shuffledOptions[q.shuffledCorrect],
+          isCorrect,
+          explanation: q.explanation
+        };
+      });
+
+      const percent = Math.round((correctCount / total) * 100);
+      const passed = correctCount >= PASS_THRESHOLD;
+      let grade = 'Не сдан (требуется пересдача)';
+      if (correctCount >= 23) grade = 'Отлично';
+      else if (correctCount >= PASS_THRESHOLD) grade = 'Хорошо (зачёт)';
+
+      return { total, correctCount, percent, passed, grade, sectionStats, details };
+    }
+
+    function finishTest() {
+      stopTimer();
+      state.finishedAt = Date.now();
+
+      const res = computeResults();
+      const durationStr = formatDuration(state.finishedAt - state.startedAt);
+      const dateStr = new Date(state.finishedAt).toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      el.screenQuiz.classList.add('hidden');
+      el.topbarStatus.classList.add('hidden');
+      el.progressFill.style.width = '100%';
+      el.screenResult.classList.remove('hidden');
+      el.copyFeedback.classList.add('hidden');
+
+      // Banner
+      el.resultBanner.classList.remove('passed', 'failed');
+      el.resultBanner.classList.add(res.passed ? 'passed' : 'failed');
+      el.resultHeading.textContent = res.passed ? 'Аттестация пройдена' : 'Аттестация не пройдена';
+      el.resultSubtitle.textContent = res.passed
+        ? 'Порог 80% успешно преодолён. Скопируйте отчёт и отправьте его руководителю в Битрикс24.'
+        : 'Результат ниже проходного порога 80% (20 из 25). Изучите разбор ошибок ниже и пройдите тест повторно.';
+
+      el.scorePercent.textContent = `${res.percent}%`;
+      el.scoreRaw.textContent = `${res.correctCount} из ${res.total} верных`;
+
+      el.metaName.textContent = state.employeeName;
+      el.metaBranch.textContent = state.employeeBranch || 'Не указан';
+      el.metaGrade.textContent = res.grade;
+      el.metaTime.textContent = `${durationStr} (${dateStr})`;
+
+      // Breakdown
+      el.breakdownList.innerHTML = '';
+      res.sectionStats.forEach((sec) => {
+        const pct = Math.round((sec.correct / sec.total) * 100);
+        const row = document.createElement('div');
+        row.className = 'breakdown-row';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'breakdown-name';
+        nameEl.textContent = sec.name;
+
+        const scoreEl = document.createElement('div');
+        scoreEl.className = 'breakdown-score';
+        scoreEl.textContent = `${sec.correct} из ${sec.total} (${pct}%)`;
+
+        const bar = document.createElement('div');
+        bar.className = 'breakdown-bar';
+        const fill = document.createElement('div');
+        fill.className = 'breakdown-bar-fill';
+        if (pct >= 80) fill.classList.add('strong');
+        else if (pct < 60) fill.classList.add('weak');
+        fill.style.width = `${pct}%`;
+
+        bar.appendChild(fill);
+        row.appendChild(nameEl);
+        row.appendChild(scoreEl);
+        row.appendChild(bar);
+        el.breakdownList.appendChild(row);
+      });
+
+      const wrongCount = res.total - res.correctCount;
+      el.tabWrong.textContent = `Только ошибки (${wrongCount})`;
+      el.tabAll.textContent = `Все вопросы (${res.total})`;
+
+      state.reviewFilter = wrongCount > 0 ? 'wrong' : 'all';
+      updateFilterTabs();
+      renderReview(res.details);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateFilterTabs() {
+      el.tabWrong.classList.toggle('is-active', state.reviewFilter === 'wrong');
+      el.tabAll.classList.toggle('is-active', state.reviewFilter === 'all');
+    }
+
+    function renderReview(details) {
+      el.reviewList.innerHTML = '';
+      const filtered = state.reviewFilter === 'wrong'
+        ? details.filter((d) => !d.isCorrect)
+        : details;
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-review';
+        empty.textContent = 'Ошибок нет — все 25 вопросов решены верно.';
+        el.reviewList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = `review-item ${item.isCorrect ? 'is-correct' : 'is-wrong'}`;
+
+        const top = document.createElement('div');
+        top.className = 'review-top';
+        const sec = document.createElement('span');
+        sec.className = 'review-section';
+        sec.textContent = `Вопрос ${item.number} — ${item.sectionName}`;
+        const badge = document.createElement('span');
+        badge.className = `review-badge ${item.isCorrect ? 'pass' : 'fail'}`;
+        badge.textContent = item.isCorrect ? 'Верно' : 'Ошибка';
+        top.appendChild(sec);
+        top.appendChild(badge);
+
+        const qTitle = document.createElement('p');
+        qTitle.className = 'review-q';
+        qTitle.textContent = item.question;
+
+        const chosenLine = document.createElement('p');
+        chosenLine.className = 'review-answer-line';
+        chosenLine.innerHTML = `<strong>Ответ сотрудника:</strong> `;
+        chosenLine.appendChild(document.createTextNode(item.chosenText));
+
+        card.appendChild(top);
+        card.appendChild(qTitle);
+        card.appendChild(chosenLine);
+
+        if (!item.isCorrect) {
+          const correctLine = document.createElement('p');
+          correctLine.className = 'review-answer-line';
+          correctLine.innerHTML = `<strong>Правильный ответ:</strong> `;
+          correctLine.appendChild(document.createTextNode(item.correctText));
+          card.appendChild(correctLine);
+        }
+
+        const exp = document.createElement('p');
+        exp.className = 'review-explanation';
+        exp.textContent = item.explanation;
+        card.appendChild(exp);
+
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    function buildTextReport() {
+      const res = computeResults();
+      const durationStr = formatDuration(state.finishedAt - state.startedAt);
+      const dateStr = new Date(state.finishedAt).toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const lines = [
+        'ОТЧЁТ ПО ТЕСТУ «ОБУЧЕНИЕ БИТРИКС24»',
+        `Сотрудник: ${state.employeeName}`,
+        `Филиал/отдел: ${state.employeeBranch || 'не указан'}`,
+        `Режим: ${state.mode === 'exam' ? 'Аттестация' : 'Тренировка'}`,
+        `Дата: ${dateStr} | Время: ${durationStr}`,
+        `Итог: ${res.passed ? 'ПРОЙДЕН' : 'НЕ ПРОЙДЕН'} — ${res.correctCount} из ${res.total} (${res.percent}%), оценка: ${res.grade}`,
+        '',
+        'По разделам:'
+      ];
+
+      res.sectionStats.forEach((sec) => {
+        const pct = Math.round((sec.correct / sec.total) * 100);
+        lines.push(`- ${sec.name}: ${sec.correct}/${sec.total} (${pct}%)`);
+      });
+
+      const errors = res.details.filter((d) => !d.isCorrect);
+      if (errors.length > 0) {
+        lines.push('');
+        lines.push(`Ошибки (${errors.length}):`);
+        errors.forEach((err) => {
+          lines.push(`• Вопрос ${err.number} (${err.sectionName}): ${err.question}`);
+          lines.push(`  Ответ: ${err.chosenText}`);
+          lines.push(`  Верно: ${err.correctText}`);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    async function copyReport() {
+      const text = buildTextReport();
+      try {
+        await navigator.clipboard.writeText(text);
+        el.copyFeedback.textContent = 'Отчёт скопирован — можно вставить в чат Битрикс24';
+        el.copyFeedback.classList.remove('hidden');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        el.copyFeedback.textContent = 'Отчёт скопирован — можно вставить в чат Битрикс24';
+        el.copyFeedback.classList.remove('hidden');
+      }
+      setTimeout(() => el.copyFeedback.classList.add('hidden'), 4000);
+    }
+
+    // Event bindings
+    el.startForm.addEventListener('submit', startTest);
+
+    el.employeeName.addEventListener('input', () => {
+      if (el.employeeName.value.trim()) {
+        el.employeeName.classList.remove('input-error');
+        el.nameError.classList.add('hidden');
+      }
+    });
+
+    el.btnPrev.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    el.btnNext.addEventListener('click', () => {
+      if (state.currentIndex < state.preparedQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        tryFinishTest(false);
+      }
+    });
+
+    el.btnFinishEarly.addEventListener('click', () => tryFinishTest(false));
+
+    el.btnJumpMissing.addEventListener('click', () => {
+      const idx = findFirstMissingIndex();
+      if (idx !== -1) {
+        state.currentIndex = idx;
+        renderQuestion();
+      }
+    });
+
+    el.btnForceFinish.addEventListener('click', () => tryFinishTest(true));
+
+    el.btnCopyReport.addEventListener('click', copyReport);
+    el.btnPrint.addEventListener('click', () => window.print());
+
+    el.btnRestart.addEventListener('click', () => {
+      stopTimer();
+      el.screenResult.classList.add('hidden');
+      el.screenIntro.classList.remove('hidden');
+      el.progressFill.style.width = '0%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    [el.tabWrong, el.tabAll].forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.reviewFilter = tab.dataset.filter;
+        updateFilterTabs();
+        renderReview(computeResults().details);
+      });
+    });
+
+    // Keyboard shortcuts during quiz
+    document.addEventListener('keydown', (e) => {
+      if (el.screenQuiz.classList.contains('hidden')) return;
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const q = state.preparedQuestions[state.currentIndex];
+        if (q && idx < q.shuffledOptions.length) {
+          selectOption(idx);
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        el.btnNext.click();
+      }
+    });
+  </script>
+</body>
+</html>
